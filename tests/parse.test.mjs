@@ -19,6 +19,16 @@ test('respects quoted fields, escaped quotes and embedded newlines', () => {
     ['Doe, Jane', 'line1\nline2'],
     ['a"b', 'plain'],
   ]);
+
+  for (const newline of ['\r', '\n', '\r\n']) {
+    const csv = 'id,name,note\r\n1,Alice,"line' + newline + '=1+1"\r\n';
+    const { findings } = inspectCsv(csv);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].rule, 'embedded-formula');
+    assert.equal(findings[0].row, 2);
+    assert.equal(findings[0].col, 3);
+    assert.equal(parseSafeCsv(csv)[1][2], "line" + newline + "'=1+1");
+  }
 });
 
 test('allows custom delimiters including TSV', () => {
