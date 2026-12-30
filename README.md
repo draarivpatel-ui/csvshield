@@ -86,13 +86,13 @@ csvshield --help
 csvshield --version
 ```
 
-Flags: `--delimiter <char>`, `--mode <mode>`, `--has-header`, `--json`, `--bom`, `--no-bom`, `-h, --help`. Exit codes: 0 success, 1 findings or security error, 2 usage/input error.
+Flags: `--delimiter <char>`, `--mode <mode>`, `--has-header`, `--json`, `--bom`, `--no-bom`, `-h, --help`. Exit codes: 0 success, 1 findings or security error, 2 usage/input error. Invalid UTF-8 in a file or on stdin exits with code 2 before any rows are written.
 
 ## Development
 
 ```sh
 npm run build   # regenerate cjs/ from src/ without dependencies
-npm test        # pretest rebuilds CJS, then runs 233 deterministic node:test cases
+npm test        # pretest rebuilds CJS, then runs 237 deterministic node:test cases
 ```
 
 The ESM source in `src/` is canonical. `scripts/build-cjs.mjs` generates `cjs/`; never hand-edit generated files. Types live in `types/index.d.ts`. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md) for contribution and reporting details.

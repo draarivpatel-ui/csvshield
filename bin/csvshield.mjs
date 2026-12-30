@@ -83,12 +83,20 @@ function parseArgs(argv) {
 }
 
 function readInput(file) {
-  if (file === null || file === '-') return readFileSync(0, 'utf8');
+  const stdin = file === null || file === '-';
+  let bytes;
+  let text;
   try {
-    return readFileSync(file, 'utf8');
+    bytes = readFileSync(stdin ? 0 : file);
+    text = bytes.toString('utf8');
   } catch {
-    die(`Cannot read file: ${file}`);
+    die(stdin ? 'Cannot read stdin' : `Cannot read file: ${file}`);
   }
+  // Invalid bytes become U+FFFD, so the text no longer gives the same bytes.
+  if (!Buffer.from(text, 'utf8').equals(bytes)) {
+    die(stdin ? 'Invalid UTF-8 on stdin' : `${file} is not valid UTF-8, convert it first`);
+  }
+  return text;
 }
 
 const { command, file, options } = parseArgs(process.argv);
