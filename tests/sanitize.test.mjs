@@ -84,6 +84,8 @@ test('strip mode removes leading obfuscation and trigger characters', () => {
   assert.equal(sanitizeCell('   =1', { mode: 'strip' }), '1');
   assert.equal(sanitizeCell('﻿=1', { mode: 'strip' }), '1');
   assert.equal(sanitizeCell('@@@1', { mode: 'strip' }), '1');
+  assert.equal(sanitizeCell('@@=@1', { mode: 'strip' }), '1');
+  assert.equal(sanitizeCell('ok\r\n@@=@1', { mode: 'strip' }), 'ok\r\n1');
   assert.equal(sanitizeCell('ok\n=1', { mode: 'strip' }), 'ok\n1');
   assert.equal(sanitizeCell('=1\n=2', { mode: 'strip' }), '1\n2');
 });
