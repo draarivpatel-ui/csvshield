@@ -9,6 +9,7 @@ import { stringifySafeCsv, parseSafeCsv, CsvShieldError } from '../src/index.mjs
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const cli = join(root, 'bin', 'csvshield.mjs');
+const packageVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const run = (args, input) => spawnSync(process.execPath, [cli, ...args], {
   input, encoding: 'utf8', timeout: 15000,
 });
@@ -82,8 +83,9 @@ test('round trip preserves data and neutralizes injections', () => {
   assert.deepEqual(parseSafeCsv(csv), [['id', 'name', 'formula'], ['1', 'Alice', "'=1+1"], ['2', 'Bob', "'@SUM(A1)"]]);
 });
 
-test('CLI --version and --help', () => {
-  assert.equal(run(['--version']).stdout.trim(), '1.1.1');
+test('CLI --version, -v and --help', () => {
+  assert.equal(run(['--version']).stdout.trim(), 'csvshield ' + packageVersion);
+  assert.equal(run(['-v']).stdout.trim(), 'csvshield ' + packageVersion);
   const help = run(['--help']);
   assert.match(help.stdout, /Usage:/);
   assert.match(help.stdout, /csvshield inspect/);
