@@ -7,7 +7,7 @@
  * can produce the CommonJS build without a bundler or any external package.
  */
 
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 
 const DEFAULT_PREFIX = "'";
 const DEFAULT_DELIMITER = ',';

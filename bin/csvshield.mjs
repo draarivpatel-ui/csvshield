@@ -26,6 +26,7 @@ Options:
   --bom                Prepend a UTF-8 BOM when sanitizing
   --no-bom             Do not prepend a UTF-8 BOM when sanitizing (default)
   -h, --help           Show this help
+  -v, --version        Print the version
 
 Exit codes:
   0  No findings (inspect) / success
@@ -44,6 +45,10 @@ function takeValue(args, index, flag) {
 }
 
 function parseArgs(argv) {
+  if (argv[2] === '-v' || argv[2] === '--version') {
+    process.stdout.write(VERSION + '\n');
+    process.exit(0);
+  }
   const args = argv.slice(2);
   let command = null;
   let file = null;
@@ -52,10 +57,6 @@ function parseArgs(argv) {
     const arg = args[i];
     if (arg === '-h' || arg === '--help') {
       process.stdout.write(`${HELP}\n`);
-      process.exit(0);
-    }
-    if (arg === '--version') {
-      process.stdout.write(`${VERSION}\n`);
       process.exit(0);
     }
     if (arg === '--delimiter') {
@@ -144,7 +145,7 @@ try {
     for (const record of records) process.stdout.write(`${JSON.stringify(record)}\n`);
     process.exit(0);
   }
-  die(`Unknown command: ${command}`);
+  die(`unknown command: ${command}`);
 } catch (error) {
   if (error instanceof CsvShieldError) {
     process.stderr.write(`${error.code}: ${error.message}\n`);

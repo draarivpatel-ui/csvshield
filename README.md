@@ -86,7 +86,7 @@ csvshield --help
 csvshield --version
 ```
 
-Flags: `--delimiter <char>`, `--mode <mode>`, `--has-header`, `--json`, `--bom`, `--no-bom`, `-h, --help`. Exit codes: 0 success, 1 findings or security error, 2 usage/input error. Invalid UTF-8 in a file or on stdin exits with code 2 before any rows are written.
+Flags: `--delimiter <char>`, `--mode <mode>`, `--has-header`, `--json`, `--bom`, `--no-bom`, `-h, --help`, `-v, --version`. Version flags count only as the first argument. Exit codes: 0 success, 1 findings or security error, 2 usage/input error. Invalid UTF-8 in a file or on stdin exits with code 2 before any rows are written.
 
 ## Development
 

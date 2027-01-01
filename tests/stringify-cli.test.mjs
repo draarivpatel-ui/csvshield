@@ -9,6 +9,7 @@ import { stringifySafeCsv, parseSafeCsv, CsvShieldError } from '../src/index.mjs
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const cli = join(root, 'bin', 'csvshield.mjs');
+const packageVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const run = (args, input) => spawnSync(process.execPath, [cli, ...args], {
   input, encoding: 'utf8', timeout: 15000,
 });
@@ -82,12 +83,22 @@ test('round trip preserves data and neutralizes injections', () => {
   assert.deepEqual(parseSafeCsv(csv), [['id', 'name', 'formula'], ['1', 'Alice', "'=1+1"], ['2', 'Bob', "'@SUM(A1)"]]);
 });
 
-test('CLI --version and --help', () => {
-  assert.equal(run(['--version']).stdout.trim(), '1.1.1');
+test('CLI --version, -v and --help', () => {
+  assert.equal(run(['--version']).stdout.trim(), packageVersion);
+  assert.equal(run(['-v']).stdout.trim(), packageVersion);
   const help = run(['--help']);
   assert.match(help.stdout, /Usage:/);
   assert.match(help.stdout, /csvshield inspect/);
   assert.equal(help.status, 0);
+});
+
+
+test('CLI version flags after a command are usage errors', () => {
+  for (const flag of ['--version', '-v']) {
+    const result = run(['inspect', '-', flag], 'a,b\n');
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Unknown option/);
+  }
 });
 
 test('CLI inspect exits 0 on safe input and 1 on findings', () => {

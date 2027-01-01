@@ -13,6 +13,7 @@ import * as esmCore from '../src/core.mjs';
 const require = createRequire(import.meta.url);
 const cjs = require('../cjs/index.cjs');
 const cjsCore = require('../cjs/core.cjs');
+const packageVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
 const EXPORTS = [
   'VERSION',
@@ -41,7 +42,7 @@ test('core subpath matches index exports in both module systems', () => {
 });
 
 test('version constants agree', () => {
-  assert.equal(esm.VERSION, '1.1.1');
+  assert.equal(esm.VERSION, packageVersion);
   assert.equal(esm.VERSION, cjs.VERSION);
 });
 
