@@ -42,6 +42,7 @@
     "types/",
     "bin/",
     "README.md",
+    "CHANGELOG.md",
     "SECURITY.md",
     "CONTRIBUTING.md",
     "GOOD_FIRST_ISSUES.md",

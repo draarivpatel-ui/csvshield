@@ -45,6 +45,10 @@ function takeValue(args, index, flag) {
 }
 
 function parseArgs(argv) {
+  if (argv[2] === '-v' || argv[2] === '--version') {
+    process.stdout.write(VERSION + '\n');
+    process.exit(0);
+  }
   const args = argv.slice(2);
   let command = null;
   let file = null;
@@ -53,10 +57,6 @@ function parseArgs(argv) {
     const arg = args[i];
     if (arg === '-h' || arg === '--help') {
       process.stdout.write(`${HELP}\n`);
-      process.exit(0);
-    }
-    if (arg === '-v' || arg === '--version') {
-      process.stdout.write(`${VERSION}\n`);
       process.exit(0);
     }
     if (arg === '--delimiter') {

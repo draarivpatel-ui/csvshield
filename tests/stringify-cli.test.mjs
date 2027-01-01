@@ -92,6 +92,15 @@ test('CLI --version, -v and --help', () => {
   assert.equal(help.status, 0);
 });
 
+
+test('CLI version flags after a command are usage errors', () => {
+  for (const flag of ['--version', '-v']) {
+    const result = run(['inspect', '-', flag], 'a,b\n');
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Unknown option/);
+  }
+});
+
 test('CLI inspect exits 0 on safe input and 1 on findings', () => {
   const safe = run(['inspect', '-'], 'a,b\n1,2\n');
   assert.equal(safe.status, 0);
