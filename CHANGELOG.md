@@ -4,7 +4,7 @@
 
 ### Added
 
-- `csvshield -v` is accepted as the short form of `csvshield --version`, and the version output follows the other package command line programs.
+- `csvshield -v` is accepted as the short form of `csvshield --version`.
 
 ### Fixed
 

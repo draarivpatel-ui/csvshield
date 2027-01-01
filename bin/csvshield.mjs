@@ -56,7 +56,7 @@ function parseArgs(argv) {
       process.exit(0);
     }
     if (arg === '-v' || arg === '--version') {
-      process.stdout.write(`csvshield ${VERSION}\n`);
+      process.stdout.write(`${VERSION}\n`);
       process.exit(0);
     }
     if (arg === '--delimiter') {
