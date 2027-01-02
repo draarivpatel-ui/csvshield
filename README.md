@@ -92,7 +92,7 @@ Flags: `--delimiter <char>`, `--mode <mode>`, `--has-header`, `--json`, `--bom`,
 
 ```sh
 npm run build   # regenerate cjs/ from src/ without dependencies
-npm test        # pretest rebuilds CJS, then runs 237 deterministic node:test cases
+npm test        # pretest rebuilds CJS, then runs 243 deterministic node:test cases
 ```
 
 The ESM source in `src/` is canonical. `scripts/build-cjs.mjs` generates `cjs/`; never hand-edit generated files. Types live in `types/index.d.ts`. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md) for contribution and reporting details.

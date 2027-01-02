@@ -604,7 +604,7 @@ export function inspectCsv(input, options = {}) {
 
 function serializeField(value, cfg) {
   const text = String(value);
-  if (text.includes('"') || text.includes(cfg.delimiter) || text.includes('\r') || text.includes('\n')) {
+  if (text.charCodeAt(0) === 0xfeff || text.includes('"') || text.includes(cfg.delimiter) || text.includes('\r') || text.includes('\n')) {
     return `"${text.replace(/"/g, '""')}"`;
   }
   return text;
@@ -685,7 +685,9 @@ export function stringifySafeCsv(rows, options = {}) {
       const value = cfg.sanitize ? sanitizeCell(raw, cfg) : coerce(raw);
       const size = byteLength(value);
       if (size > cfg.maxCellBytes) throw limitError('maxCellBytes', cfg.maxCellBytes, r + 1, c + 1);
-      return serializeField(value, cfg);
+      // An empty line at the very end would be lost when the text is read again.
+      const lost = row.length === 1 && value === '' && r === matrix.length - 1 && (lines.length === 0 || !cfg.trailingEol);
+      return lost ? '""' : serializeField(value, cfg);
     });
     lines.push(cells.join(cfg.delimiter));
   }

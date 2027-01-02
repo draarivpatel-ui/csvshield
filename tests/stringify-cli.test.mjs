@@ -83,6 +83,25 @@ test('round trip preserves data and neutralizes injections', () => {
   assert.deepEqual(parseSafeCsv(csv), [['id', 'name', 'formula'], ['1', 'Alice', "'=1+1"], ['2', 'Bob', "'@SUM(A1)"]]);
 });
 
+test('round trip preserves rows that contain only one empty cell', () => {
+  for (const trailingEol of [true, false]) {
+    for (const rows of [[['']], [['x'], ['']]]) {
+      const csv = stringifySafeCsv(rows, { trailingEol });
+      assert.deepEqual(parseSafeCsv(csv, { sanitize: false }), rows, { rows, trailingEol, csv });
+    }
+  }
+  const objectCsv = stringifySafeCsv([{ a: '' }], { trailingEol: false, eol: '\n' });
+  assert.equal(objectCsv, 'a\n""');
+  assert.deepEqual(parseSafeCsv(objectCsv, { hasHeader: true, sanitize: false }).map((row) => ({ ...row })), [{ a: '' }]);
+});
+
+test('round trip preserves a leading BOM inside the first cell', () => {
+  for (const rows of [['\ufeffx'], ['\ufeff'], ['\ufeffx', 'y']]) {
+    const csv = stringifySafeCsv([rows], { trailingEol: false });
+    assert.deepEqual(parseSafeCsv(csv, { sanitize: false }), [rows], { rows, csv });
+  }
+});
+
 test('CLI --version, -v and --help', () => {
   assert.equal(run(['--version']).stdout.trim(), packageVersion);
   assert.equal(run(['-v']).stdout.trim(), packageVersion);
@@ -117,6 +136,28 @@ test('CLI sanitize rewrites dangerous cells', () => {
   const result = run(['sanitize', '-', '--has-header', '--mode', 'prefix'], 'a,b\n=1,-42\n');
   assert.equal(result.status, 0);
   assert.equal(result.stdout, 'a,b\n\'=1,\'-42\n');
+});
+
+test('CLI sanitize preserves ragged rows in header mode', () => {
+  const result = run(['sanitize', '-', '--has-header'], 'a,b\n1\n2,3\n');
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'a,b\n1\n2,3\n');
+});
+
+test('CLI sanitize keeps a blank line as it was', () => {
+  for (const input of ['a,b\n1,2\n\n', 'a,b\n\n1,2\n']) {
+    for (const flags of [[], ['--has-header']]) {
+      const result = run(['sanitize', '-', ...flags], input);
+      assert.equal(result.status, 0);
+      assert.equal(result.stdout, input);
+    }
+  }
+});
+
+test('CLI sanitize preserves duplicate header cells in header mode', () => {
+  const result = run(['sanitize', '-', '--has-header'], 'a,a\n1,2\n');
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'a,a\n1,2\n');
 });
 
 test('CLI sanitize neutralizes formula headers with --has-header', () => {
