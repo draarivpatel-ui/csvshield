@@ -70,7 +70,7 @@ test('stringify validates options and dangerous headers', () => {
 test('stringify sanitizes header cells with the same policy as data cells', () => {
   assert.equal(stringifySafeCsv([{ '=cmd|calc': 'x' }]), "'=cmd|calc\r\nx\r\n");
   assert.equal(stringifySafeCsv([{ a: 1 }], { columns: ['=1+1', 'a'] }), "'=1+1,a\r\n,1\r\n");
-  assert.equal(stringifySafeCsv([['a']], { columns: ['@SUM(1)'], mode: 'strip' }), 'SUM(1)\r\n\r\n');
+  assert.equal(stringifySafeCsv([['a']], { columns: ['@SUM(1)'], mode: 'strip' }), 'SUM(1)\r\n""\r\n');
   assert.throws(
     () => stringifySafeCsv([{ a: 1 }], { columns: ['=1+1'], mode: 'reject' }),
     (e) => e.code === 'ERR_CSV_FORMULA',
@@ -81,6 +81,15 @@ test('round trip preserves data and neutralizes injections', () => {
   const rows = [['id', 'name', 'formula'], ['1', 'Alice', '=1+1'], ['2', 'Bob', '@SUM(A1)']];
   const csv = stringifySafeCsv(rows, { hasHeader: false });
   assert.deepEqual(parseSafeCsv(csv), [['id', 'name', 'formula'], ['1', 'Alice', "'=1+1"], ['2', 'Bob', "'@SUM(A1)"]]);
+});
+
+test('round trip preserves rows that contain only one empty cell', () => {
+  for (const trailingEol of [true, false]) {
+    for (const rows of [[['']], [['x'], ['']]]) {
+      const csv = stringifySafeCsv(rows, { trailingEol });
+      assert.deepEqual(parseSafeCsv(csv, { sanitize: false }), rows, { rows, trailingEol, csv });
+    }
+  }
 });
 
 test('CLI --version, -v and --help', () => {

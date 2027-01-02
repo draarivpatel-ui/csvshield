@@ -685,7 +685,7 @@ export function stringifySafeCsv(rows, options = {}) {
       const value = cfg.sanitize ? sanitizeCell(raw, cfg) : coerce(raw);
       const size = byteLength(value);
       if (size > cfg.maxCellBytes) throw limitError('maxCellBytes', cfg.maxCellBytes, r + 1, c + 1);
-      return serializeField(value, cfg);
+      return row.length === 1 && value === '' ? '""' : serializeField(value, cfg);
     });
     lines.push(cells.join(cfg.delimiter));
   }
