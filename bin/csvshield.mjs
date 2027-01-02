@@ -129,13 +129,15 @@ try {
     process.exit(report.safe ? 0 : 1);
   }
   if (command === 'sanitize') {
-    const parsed = parseSafeCsv(input, { ...opts, sanitize: false });
+    if (options.hasHeader) {
+      parseSafeCsv(input, { ...opts, sanitize: false });
+    }
+    const parsed = parseSafeCsv(input, { ...opts, hasHeader: false, sanitize: false });
     const output = stringifySafeCsv(parsed, {
       delimiter: options.delimiter,
       eol: '\n',
       bom: options.bom,
       mode: options.mode,
-      columns: options.hasHeader && parsed.length > 0 ? Object.keys(parsed[0]) : undefined,
     });
     process.stdout.write(output);
     process.exit(0);

@@ -138,6 +138,12 @@ test('CLI sanitize rewrites dangerous cells', () => {
   assert.equal(result.stdout, 'a,b\n\'=1,\'-42\n');
 });
 
+test('CLI sanitize preserves ragged rows in header mode', () => {
+  const result = run(['sanitize', '-', '--has-header'], 'a,b\n1\n2,3\n');
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'a,b\n1\n2,3\n');
+});
+
 test('CLI sanitize neutralizes formula headers with --has-header', () => {
   const result = run(['sanitize', '-', '--has-header'], '=evil,b\n1,2\n');
   assert.equal(result.status, 0);
