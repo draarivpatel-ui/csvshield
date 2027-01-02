@@ -95,6 +95,13 @@ test('round trip preserves rows that contain only one empty cell', () => {
   assert.deepEqual(parseSafeCsv(objectCsv, { hasHeader: true, sanitize: false }).map((row) => ({ ...row })), [{ a: '' }]);
 });
 
+test('round trip preserves a leading BOM inside the first cell', () => {
+  for (const rows of [['\ufeffx'], ['\ufeff'], ['\ufeffx', 'y']]) {
+    const csv = stringifySafeCsv([rows], { trailingEol: false });
+    assert.deepEqual(parseSafeCsv(csv, { sanitize: false }), [rows], { rows, csv });
+  }
+});
+
 test('CLI --version, -v and --help', () => {
   assert.equal(run(['--version']).stdout.trim(), packageVersion);
   assert.equal(run(['-v']).stdout.trim(), packageVersion);

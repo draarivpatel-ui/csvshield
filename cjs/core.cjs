@@ -606,7 +606,7 @@ function inspectCsv(input, options = {}) {
 
 function serializeField(value, cfg) {
   const text = String(value);
-  if (text.includes('"') || text.includes(cfg.delimiter) || text.includes('\r') || text.includes('\n')) {
+  if (text.charCodeAt(0) === 0xfeff || text.includes('"') || text.includes(cfg.delimiter) || text.includes('\r') || text.includes('\n')) {
     return `"${text.replace(/"/g, '""')}"`;
   }
   return text;
