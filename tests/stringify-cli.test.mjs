@@ -70,7 +70,7 @@ test('stringify validates options and dangerous headers', () => {
 test('stringify sanitizes header cells with the same policy as data cells', () => {
   assert.equal(stringifySafeCsv([{ '=cmd|calc': 'x' }]), "'=cmd|calc\r\nx\r\n");
   assert.equal(stringifySafeCsv([{ a: 1 }], { columns: ['=1+1', 'a'] }), "'=1+1,a\r\n,1\r\n");
-  assert.equal(stringifySafeCsv([['a']], { columns: ['@SUM(1)'], mode: 'strip' }), 'SUM(1)\r\n""\r\n');
+  assert.equal(stringifySafeCsv([['a']], { columns: ['@SUM(1)'], mode: 'strip' }), 'SUM(1)\r\n\r\n');
   assert.throws(
     () => stringifySafeCsv([{ a: 1 }], { columns: ['=1+1'], mode: 'reject' }),
     (e) => e.code === 'ERR_CSV_FORMULA',
@@ -142,6 +142,16 @@ test('CLI sanitize preserves ragged rows in header mode', () => {
   const result = run(['sanitize', '-', '--has-header'], 'a,b\n1\n2,3\n');
   assert.equal(result.status, 0);
   assert.equal(result.stdout, 'a,b\n1\n2,3\n');
+});
+
+test('CLI sanitize keeps a blank line as it was', () => {
+  for (const input of ['a,b\n1,2\n\n', 'a,b\n\n1,2\n']) {
+    for (const flags of [[], ['--has-header']]) {
+      const result = run(['sanitize', '-', ...flags], input);
+      assert.equal(result.status, 0);
+      assert.equal(result.stdout, input);
+    }
+  }
 });
 
 test('CLI sanitize preserves duplicate header cells in header mode', () => {

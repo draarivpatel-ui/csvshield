@@ -687,7 +687,9 @@ function stringifySafeCsv(rows, options = {}) {
       const value = cfg.sanitize ? sanitizeCell(raw, cfg) : coerce(raw);
       const size = byteLength(value);
       if (size > cfg.maxCellBytes) throw limitError('maxCellBytes', cfg.maxCellBytes, r + 1, c + 1);
-      return row.length === 1 && value === '' ? '""' : serializeField(value, cfg);
+      // An empty line at the very end would be lost when the text is read again.
+      const lost = row.length === 1 && value === '' && r === matrix.length - 1 && (lines.length === 0 || !cfg.trailingEol);
+      return lost ? '""' : serializeField(value, cfg);
     });
     lines.push(cells.join(cfg.delimiter));
   }
