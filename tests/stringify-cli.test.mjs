@@ -90,6 +90,9 @@ test('round trip preserves rows that contain only one empty cell', () => {
       assert.deepEqual(parseSafeCsv(csv, { sanitize: false }), rows, { rows, trailingEol, csv });
     }
   }
+  const objectCsv = stringifySafeCsv([{ a: '' }], { trailingEol: false, eol: '\n' });
+  assert.equal(objectCsv, 'a\n""');
+  assert.deepEqual(parseSafeCsv(objectCsv, { hasHeader: true, sanitize: false }).map((row) => ({ ...row })), [{ a: '' }]);
 });
 
 test('CLI --version, -v and --help', () => {
